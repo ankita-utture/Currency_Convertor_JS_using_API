@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <style>
+    *{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:'Segoe UI',sans-serif;
+}
+
+body{
+    min-height:100vh;
+    background:#f5f7fa;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    padding:30px;
+}
+
+.container{
+    width:100%;
+    max-width:700px;
+    background:white;
+    border-radius:25px;
+    padding:35px;
+    box-shadow:0 15px 40px rgba(0,0,0,0.08);
+}
+
+.container h1{
+    text-align:center;
+    color:#16a34a;
+    margin-bottom:35px;
+    font-size:38px;
+}
+
+.amount-section{
+    margin-bottom:25px;
+}
+
+.amount-section label,
+.from-box label,
+.to-box label{
+    display:block;
+    margin-bottom:10px;
+    font-weight:600;
+    color:#374151;
+}
+
+input{
+    width:100%;
+    height:60px;
+    border:2px solid #d1d5db;
+    border-radius:15px;
+    padding:0 20px;
+    font-size:18px;
+    outline:none;
+}
+
+input:focus{
+    border-color:#16a34a;
+}
+
+.currency-section{
+    display:flex;
+    align-items:end;
+    gap:15px;
+    margin-bottom:30px;
+}
+
+.from-box,
+.to-box{
+    flex:1;
+}
+
+select{
+    width:100%;
+    height:60px;
+    border:2px solid #d1d5db;
+    border-radius:15px;
+    padding:0 15px;
+    font-size:18px;
+    outline:none;
+    cursor:pointer;
+}
+
+select:focus{
+    border-color:#16a34a;
+}
+
+.swap-btn{
+    width:60px;
+    height:60px;
+    background:#16a34a;
+    color:white;
+    border-radius:50%;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    font-size:28px;
+    cursor:pointer;
+    margin-bottom:2px;
+}
+
+button{
+    width:100%;
+    height:60px;
+    border:none;
+    border-radius:15px;
+    background:#16a34a;
+    color:white;
+    font-size:20px;
+    font-weight:bold;
+    cursor:pointer;
+    transition:0.3s;
+}
+
+button:hover{
+    background:#15803d;
+}
+
+#output{
+    margin-top:30px;
+}
+
+.result-card{
+    background:#f0fdf4;
+    border:2px solid #bbf7d0;
+    border-radius:20px;
+    padding:30px;
+    text-align:center;
+}
+
+.result-card h2{
+    color:#166534;
+    margin-bottom:15px;
+}
+
+#converted_amount{
+    color:#16a34a;
+    font-size:55px;
+    margin-bottom:15px;
+}
+
+#exchange_rate{
+    color:#4b5563;
+    font-size:18px;
+}
+
+@media(max-width:700px){
+
+    .currency-section{
+        flex-direction:column;
+        align-items:stretch;
+    }
+
+    .swap-btn{
+        margin:auto;
+    }
+
+    #converted_amount{
+        font-size:40px;
+    }
+
+    .container h1{
+        font-size:30px;
+    }
+}
+    </style>
+</head>
+<body>
+
+    <div class="container">
+
+        <h1>Currency Converter</h1>
+
+        <div class="amount-section">
+            <label>Amount</label>
+            <input type="number" id="amount" placeholder="Enter Amount">
+        </div>
+
+        <div class="currency-section">
+
+            <div class="from-box">
+                <label>From</label>
+                <select id="from_currency">
+                    <option value="USD">USD</option>
+                    <option value="INR">INR</option>
+                    <option value="EUR">EUR</option>
+                    <option value="GBP">GBP</option>
+                    <option value="JPY">JPY</option>
+                </select>
+            </div>
+
+            <div class="swap-btn">
+                ⇄
+            </div>
+
+            <div class="to-box">
+                <label>To</label>
+                <select id="to_currency">
+                    <option value="INR">INR</option>
+                    <option value="USD">USD</option>
+                    <option value="EUR">EUR</option>
+                    <option value="GBP">GBP</option>
+                    <option value="JPY">JPY</option>
+                </select>
+            </div>
+
+        </div>
+
+        <button onclick="convert_currency(event)">
+            Convert Currency
+        </button>
+
+        <div id="output">
+
+            <div class="result-card">
+
+                <h2>Converted Amount</h2>
+
+                <h1 id="converted_amount">
+                    ₹ 0
+                </h1>
+
+                <p id="exchange_rate">
+                    Exchange rate will appear here
+                </p>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <script>
+
+        let output = document.getElementById("output");
+
+        async function convert_currency(e) {
+            e.preventDefault();
+
+            let amount = document.getElementById("amount").value;
+
+            let from_currency = document.getElementById("from_currency").value;
+
+            let to_currency = document.getElementById("to_currency").value;
+
+            let apiurl =`https://v6.exchangerate-api.com/v6/b319cada10b4c0608d9d8f3c/latest/${from_currency}`;
+
+
+            let res = await fetch(apiurl);  
+            let result = await res.json();
+            console.log(result)
+
+            let rate = result.conversion_rates[to_currency];
+            let converted_amount = amount * rate;
+            
+            document.getElementById("converted_amount").innerText =
+            converted_amount.toFixed(2)+" "+ to_currency;
+
+            document.getElementById("exchange_rate").innerText =
+            "1 "+from_currency+" "+ "=" +" "+ rate +" "+ to_currency;
+        }        
+    </script>
+</body>
+</html>
